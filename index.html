@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chocolatería La Catalana</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap">
+
+<!-- App principal -->
+<div class="app" id="app">
+
+<header>
+<span class="menu-item active" data-panel="panelInicio">Inicio</span>
+<span class="menu-item" data-panel="panelProductos">Productos</span>
+<span class="menu-item" data-panel="panelCatalogo">Catálogo</span>
+<span class="menu-item" data-panel="panelPedidos">Pedidos</span>
+<span class="menu-item" data-panel="panelRedes">Redes Sociales</span>
+<span class="menu-item" id="logoutBtn">Cerrar sesión</span>
+</header>
+
+<!-- Panel Inicio -->
+<div id="panelInicio" class="panel active">
+<div class="logo-rect"><img src="Logotipo.avif" alt="Logo"></div>
+<h2>Bienvenido a La Catalana</h2>
+<p style="text-align:center;">Disfruta de nuestros chocolates artesanales — cada sabor cuenta una historia.</p>
+<div class="cards">
+<div class="card"><h3>Visión</h3><p>Ser la chocolatería artesanal preferida ofreciendo sabores auténticos y presentaciones elegantes.</p></div>
+<div class="card"><h3>Misión</h3><p>Crear experiencias memorables con chocolates artesanales de calidad.</p></div>
+<div class="card"><h3>Objetivo</h3><p>Aumentar clientes, dar a conocer nuestros productos y fortalecer la marca.</p></div>
+</div>
+</div>
+
+<!-- Panel Productos -->
+<div id="panelProductos" class="panel">
+<h2>Productos destacados</h2>
+<div class="product-list" id="productList"></div>
+</div>
+
+<!-- Panel Catálogo -->
+<div id="panelCatalogo" class="panel">
+<h2>Catálogo completo</h2>
+<div class="catalog-grid" id="catalogGrid"></div>
+</div>
+
+<!-- Panel Pedidos -->
+<div id="panelPedidos" class="panel">
+<h2>Realizar pedido</h2>
+<div class="row"><input type="text" id="oNombre" placeholder="Nombre"><input type="tel" id="oTelefono" placeholder="Teléfono"></div>
+<div class="row"><select id="oProducto"></select><input type="number" id="oCantidad" value="1" min="1"></div>
+<div class="payment-buttons">
+  <button type="button" class="pay-btn" id="payEfectivo">Efectivo</button>
+  <button type="button" class="pay-btn" id="payTransfer">Transferencia</button>
+</div>
+<div id="totalPago"></div>
+<button class="btn" id="enviarPedido">Enviar pedido</button>
+<p id="statusPedido"></p>
+</div>
+
+<!-- Panel Redes -->
+<div id="panelRedes" class="panel">
+<h2>Contáctanos</h2>
+<p style="text-align:center;">Facebook: La Catalana | Instagram: @chocolateria.catalana | Tel: +52 555 123 4567</p>
+</div>
+
+</div>
+
+<script>
+// ---- Productos originales ----
+const products = [
+{id:'p1',name:'Chocolates granel',desc:'Relleno de praliné y especias.',price:85,img:'granel.avif'},
+{id:'p2',name:'Trufa Noche',desc:'Trufa con toque de naranja.',price:95,img:'trufas.jpg'},
+{id:'p3',name:'Barra Dark 70%',desc:'Tableta de chocolate oscuro.',price:120,img:'barra-dark.webp'},
+{id:'p4',name:'Barra dubai',desc:'Barra dubai grande',price:110,img:'barra-dubai.avif'},
+{id:'p5',name:'Bombones con chocolate',desc:'Bombones con trozos de galleta.',price:75,img:'bombones.avif'},
+{id:'p6',name:'Tableta Leche',desc:'Chocolate con leche y almendras.',price:140,img:'barra-nuez.avif'},
+{id:'p8',name:'Chocolates Granel',desc:'',price:65,img:'granel.avif'},
+{id:'p9',name:'Caja Sorpresa (6 piezas)',desc:'Selección surtida.',price:250,img:'caja-chocolate.jpg'},
+{id:'p10',name:'Cocadas',desc:'Cocadas cubiertas de chocolate.',price:55,img:'cocadas.avif'},
+{id:'p11',name:'Tortugas',desc:'',price:90,img:'tortugas.webp'},
+{id:'p12',name:'Chocolate amargo',desc:'Relleno de frambuesa natural.',price:80,img:'chocolate-amargo.webp'}
+];
+
+const catalogItems = [
+{id:'c1',name:'Calabera de chocolate',desc:'Chocolate amargo con arroz inflado.',price:130,img:'calabera-chocolate.webp'},
+{id:'c2',name:'Libro de chocolate',desc:'Relleno suave con avellanas.',price:100,img:'libro-chocolate.jpg'},
+{id:'c3',name:'Pan de muerto',desc:'Pan de muerto cubierto de chocolate',price:115,img:'pan.jpg'},
+{id:'c4',name:'Pan de muerto ',desc:'Pan de muerto de azucar',price:300,img:'pan-azucar.webp'},
+{id:'c5',name:'Caja de corazon',desc:'Minis chocolates con sabores surtidos.',price:150,img:'corazon.jpg'},
+{id:'c6',name:'Calabaza de chocolate',desc:'Relleno de vainilla',price:85,img:'calabaza.jpg'},
+];
+
+// ---- Catálogo y productos ----
+function buildCatalog(){
+  const grid=document.getElementById('catalogGrid');
+  grid.innerHTML='';
+  catalogItems.forEach(p=>{
+    const card=document.createElement('div');
+    card.className='catalog-card';
+    card.innerHTML=`<img src="${p.img}"><h4>${p.name}</h4><p>${p.desc}</p><div>$${p.price} MXN</div>`;
+    grid.appendChild(card);
+  });
+}
+
+function buildProducts(){
+  const list=document.getElementById('productList');
+  list.innerHTML='';
+  products.forEach(p=>{
+    const div=document.createElement('div');
+    div.className='product-item';
+    div.innerHTML=`<img src="${p.img}"><h4>${p.name}</h4><p>${p.desc}</p><div>$${p.price} MXN</div>`;
+    list.appendChild(div);
+  });
+}
+
+// ✅ Productos para el pedido
+function fillSelectProducts(){
+  const oProducto=document.getElementById('oProducto');
+  oProducto.innerHTML='';
+  const todos = [...products, ...catalogItems];
+  todos.forEach(p=>{
+    const opt=document.createElement('option');
+    opt.value=p.price;
+    opt.textContent=`${p.name} — $${p.price}`;
+    oProducto.appendChild(opt);
+  });
+}
+
+// ---- Menú de navegación ----
+const menuItems = document.querySelectorAll('header .menu-item[data-panel]');
+menuItems.forEach(item => {
+  item.addEventListener('click', () => {
+    menuItems.forEach(m => m.classList.remove('active'));
+    item.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById(item.dataset.panel).classList.add('active');
+  });
+});
+
+// ---- Lógica del pedido ----
+let metodo='';
+document.getElementById('payEfectivo').addEventListener('click',()=>setMetodo('Efectivo','payEfectivo'));
+document.getElementById('payTransfer').addEventListener('click',()=>setMetodo('Transferencia','payTransfer'));
+document.getElementById('oCantidad').addEventListener('input',calcTotal);
+document.getElementById('oProducto').addEventListener('change',calcTotal);
+
+function setMetodo(m,id){
+  metodo=m;
+  document.querySelectorAll('.pay-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  calcTotal();
+}
+
+function calcTotal(){
+  const precio=parseFloat(document.getElementById('oProducto').value||0);
+  const cant=parseInt(document.getElementById('oCantidad').value||0);
+  const totalNode=document.getElementById('totalPago');
+  if(precio>0&&cant>0&&metodo){
+    totalNode.textContent=`Total a pagar: $${(precio*cant).toFixed(2)} MXN — ${metodo}`;
+  } else totalNode.textContent='';
+}
+
+document.getElementById('enviarPedido').addEventListener('click',()=>{
+  const nombre=document.getElementById('oNombre').value.trim();
+  if(!nombre){alert('Ingresa tu nombre');return;}
+  const totalNode=document.getElementById('totalPago').textContent;
+  if(!totalNode){alert('Selecciona producto, cantidad y forma de pago');return;}
+  document.getElementById('statusPedido').textContent=`Pedido enviado: ${nombre} — ${totalNode}`;
+});
+
+// ---- Cerrar sesión redirige a login.php ----
+document.getElementById('logoutBtn').addEventListener('click',()=>{
+  window.location.href='login.php';
+});
+
+// ---- Inicializar app ----
+buildProducts();
+buildCatalog();
+fillSelectProducts();
+</script>
+</body>
+</html>
